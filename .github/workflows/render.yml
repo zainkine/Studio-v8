@@ -1,0 +1,38 @@
+name: Render Studio v8 Reel
+on:
+  push:
+    paths:
+      - 'studio_v8_remotion_kit.zip'
+      - 'studio_v8_remotion_kit/**'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Unzip if archive exists
+        run: |
+          if [ -f studio_v8_remotion_kit.zip ]; then
+            unzip -o studio_v8_remotion_kit.zip
+          fi
+      - name: Install and Render
+        working-directory: studio_v8_remotion_kit
+        run: |
+          npm install remotion@latest @remotion/cli@latest @remotion/google-fonts@latest
+          npm run render:reel
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: studio-v8-reel
+          path: studio_v8_remotion_kit/out/*.mp4
+      - name: Publish Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-render
+          name: Latest Studio v8 Render
+          files: studio_v8_remotion_kit/out/*.mp4
